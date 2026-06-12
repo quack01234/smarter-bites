@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smarter Bites Interactive Prototype</title>
+  <style>
+    :root {
+      --bg: #232323;
+      --bg-deep: #191919;
+      --panel: #1c1c1c;
+      --panel-2: #2b2b2b;
+      --green: #22a77d;
+      --green-bright: #12c879;
+      --mint: #eaffef;
+      --text: #f7f7f7;
+      --muted: #cfcfcf;
+      --muted-2: #8f8f8f;
+      --line: #d8d8d8;
+      --blue: #159aff;
+      --warning: #ff7b1a;
+      --radius: 18px;
+      --shadow: 0 24px 60px rgba(0,0,0,.35);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #111; color: var(--text); }
+    body { display: grid; place-items: start center; }
+
+    .phone-shell {
+      width: min(100vw, 460px);
+      min-height: 100vh;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .screen { display: none; min-height: 100vh; padding: 28px 28px 92px; animation: fade .18s ease; }
+    .screen.active { display: block; }
+    .screen.no-nav { padding-bottom: 28px; }
+    @keyframes fade { from { opacity: .45; transform: translateY(4px);} to { opacity: 1; transform: translateY(0);} }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 28px; line-height: 1.18; font-weight: 500; }
+    h2 { font-size: 24px; line-height: 1.2; font-weight: 800; }
+    h3 { font-size: 18px; line-height: 1.25; font-weight: 800; }
+    .serif { font-family: Georgia, Cambria, "Times New Roman", serif; }
+    .green { color: var(--green); }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .tiny { font-size: 11px; }
+
+    button, input, textarea { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    .btn {
+      background: var(--green);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 48px;
+      transition: transform .14s ease, filter .14s ease, background .14s ease;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn.outline { background: transparent; color: var(--green); border: 1.5px solid var(--green); }
+    .btn.slim { padding: 8px 18px; min-height: 32px; border-radius: 999px; font-size: 14px; }
+    .btn.wide { width: 100%; }
+    .arrow { font-size: 42px; line-height: .6; font-weight: 300; }
+
+    .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .pfp {
+      width: 74px; height: 74px; border-radius: 50%; background: var(--green);
+      display: grid; place-items: center; font-size: 24px; letter-spacing: .5px; flex: 0 0 auto;
+    }
+    .back {
+      background: transparent; color: var(--green); padding: 0; font-size: 40px; line-height: .7;
+      width: 42px; text-align: left; margin: -4px 0 14px;
+    }
+    .divider { height: 1px; background: rgba(255,255,255,.55); margin: 18px -28px 0; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%; bottom: 0; transform: translateX(-50%);
+      width: min(100vw, 460px);
+      height: 48px;
+      background: var(--bg-deep);
+      border-top: 1px solid rgba(255,255,255,.7);
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    .bottom-nav.visible { display: grid; }
+    .nav-btn { background: transparent; color: #fff; font-size: 16px; }
+    .nav-btn.active { color: var(--green); }
+
+    .summary-card {
+      border: 1.6px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 16px 22px;
+      background: rgba(22,22,22,.15);
+    }
+    .progress-row { margin-top: 18px; }
+    .progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 4px; }
+    .progress-track { width: 100%; height: 18px; background: #ddd; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue); width: 50%; transition: width .22s ease; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .chip { background: var(--green); color: #fff; padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .recipe-card {
+      background: var(--mint); color: #050505; border-radius: 15px; padding: 14px 18px 10px; text-align: center;
+      margin: 28px auto 0; max-width: 344px;
+    }
+    .recipe-card h3 { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 22px; }
+    .recipe-card p { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 21px; line-height: 1.35; margin-top: 4px; }
+
+    .field {
+      width: 100%; border: 0; background: #838383; color: #fff; border-radius: 10px; padding: 12px 16px;
+      outline: 2px solid transparent;
+    }
+    .field::placeholder { color: rgba(255,255,255,.92); }
+    .field:focus { outline-color: var(--green); }
+    textarea.field { min-height: 250px; background: var(--panel); border: 1.3px solid #fff; resize: vertical; color: #fff; }
+
+    /* Login */
+    #login { padding: 42px 30px 34px; text-align: center; }
+    .logo { width: 76px; height: 76px; margin: 0 auto 24px; background: var(--green); border-radius: 9px; box-shadow: 0 3px 8px rgba(0,0,0,.5); display: grid; place-items: center; }
+    .logo-inner { width: 54px; height: 54px; border-radius: 50%; background: var(--mint); display: grid; place-items: center; font-size: 32px; }
+    .login-title { margin-top: 10px; font-size: 25px; font-weight: 800; }
+    .login-form { margin: 56px auto 0; display: grid; gap: 22px; max-width: 240px; }
+    .google-btn { width: 100%; border-radius: 9px; background: #fff; color: #757575; font-weight: 800; padding: 10px 14px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 17px; }
+    .google-g { color: #4285f4; font-weight: 900; font-size: 24px; font-family: Arial, sans-serif; }
+
+    /* Home */
+    .home-hero { margin-top: 54px; margin-left: 18px; }
+    .home-hero h3 { color: var(--green); letter-spacing: .2px; }
+    .home-hero p { margin-top: 10px; color: var(--green); }
+    .home-cta-row { margin: 45px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .home-cta-row .btn { width: 222px; justify-content: space-between; padding-left: 14px; }
+    .streak-mini { color: var(--green); min-width: 110px; }
+    .summary-section { margin-top: 78px; padding: 0 5px; }
+    .summary-section h2 { font-weight: 500; font-size: 21px; }
+    .quick-actions { margin: 62px -10px 0; }
+    .quick-actions h2 { font-weight: 500; font-size: 22px; margin-bottom: 44px; }
+    .quick-grid { display: flex; justify-content: space-between; gap: 12px; }
+    .quick-grid .btn { border-radius: 14px; padding: 8px 10px; min-height: 44px; font-size: 13px; color: #111; }
+
+    /* Customize */
+    #customize { padding-top: 8px; }
+    #customize h1 { font-size: 25px; margin-left: 0; }
+    #customize .intro { color: var(--green); margin-top: 14px; font-size: 20px; }
+    #customize h2 { text-align: center; margin-top: 17px; font-size: 32px; }
+    .toggle-list { margin: 44px auto 0; width: 306px; display: grid; gap: 25px; }
+    .toggle-row { display: grid; grid-template-columns: 1fr 82px; align-items: center; gap: 16px; }
+    .toggle-row span { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 24px; font-weight: 900; text-align: center; }
+    .switch { width: 80px; height: 34px; border-radius: 999px; background: #d9d9d9; padding: 4px; display: flex; align-items: center; justify-content: flex-start; transition: background .18s ease; }
+    .switch::after { content: ""; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
+    .switch.on { background: var(--green-bright); }
+    .switch.on::after { transform: translateX(44px); }
+    .save-customize { margin: 86px auto 0; display: flex; width: fit-content; }
+
+    /* Streak */
+    #streak { padding: 52px 31px 34px; text-align: center; }
+    .streak-card { margin: 36px auto 66px; background: var(--mint); color: #075542; border-radius: 14px; padding: 28px 20px 40px; min-height: 220px; display: grid; place-items: center; }
+    .flame { font-size: 48px; }
+    .streak-card .number { font-size: 48px; font-weight: 900; color: #055e4b; margin-top: 6px; }
+    .weekday-row { display: flex; justify-content: space-between; align-items: center; margin: 0 -15px 68px; }
+    .day { width: 48px; display: grid; gap: 8px; place-items: center; font-weight: 800; }
+    .dot { width: 48px; height: 48px; border-radius: 50%; background: #dcdcdc; display: grid; place-items: center; }
+    .dot.done { background: var(--green); }
+    .dot.today { background: #dcdcdc; }
+    .dot.today::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--green); }
+    .streak-btn { width: 332px; max-width: 100%; min-height: 75px; border-radius: 14px; justify-content: space-around; font-size: 24px; }
+    .stats-strip { margin: 64px auto 0; border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,255,255,.25); display: grid; grid-template-columns: repeat(3, 1fr); padding: 25px 0; max-width: 340px; }
+    .stat-num { font-size: 33px; font-weight: 900; }
+    .stat-label { color: var(--muted-2); font-weight: 800; margin-top: 16px; }
+    .reminder { margin: 46px auto 0; max-width: 340px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--muted); font-size: 12px; font-weight: 800; }
+
+    /* Profile */
+    #profile { padding-top: 12px; }
+    .profile-title-row { display: flex; justify-content: space-between; align-items: flex-start; }
+    .profile-title-row .pfp { margin-top: -6px; }
+    #profile h2 { margin-top: 18px; font-size: 24px; }
+    #profile .help { margin-top: 12px; color: var(--muted); font-size: 17px; line-height: 1.45; }
+    .pref-section { margin-top: 64px; }
+    .pref-section p { margin-top: 12px; color: var(--muted); line-height: 1.35; }
+    .pref-box { margin-top: 56px; }
+    .save-prefs { margin: 66px auto 0; width: 100%; min-height: 58px; font-size: 20px; }
+    .clear-link { background: transparent; color: var(--green); margin: 40px auto 0; display: block; font-weight: 800; text-shadow: 0 1px 0 #000; }
+
+    /* Recipes */
+    #recipes { padding-top: 10px; }
+    #recipes h1 { margin-top: 8px; }
+    #recipes .headline { color: var(--green); font-size: 27px; margin-top: 4px; letter-spacing: 1px; }
+    .search { margin: 16px auto 18px; width: 100%; max-width: 356px; font-size: 22px; border-radius: 15px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 346px; margin: 0 auto 12px; }
+    .empty-state { text-align: center; color: var(--muted); margin: 42px auto 0; max-width: 310px; line-height: 1.4; display: none; }
+    .ai-note { color: var(--muted); text-align: center; font-size: 12px; margin-top: 12px; line-height: 1.4; }
+
+    /* Recipe detail */
+    #recipeDetail { padding: 10px 0 34px; }
+    .detail-hero { background: #dcf3ec; color: #090909; text-align: center; padding: 18px 24px 12px; }
+    .book-icon { width: 100px; height: 100px; background: #fff; margin: 0 auto 12px; display: grid; place-items: center; font-size: 64px; }
+    .detail-body { padding: 22px 20px 34px; }
+    .detail-body h2 { font-size: 20px; margin: 30px 0 22px; }
+    .meta-box { border: 2px solid #777; border-radius: 15px; padding: 14px 12px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; align-items: center; }
+    .meta-item .icon { font-size: 48px; min-height: 54px; display: grid; place-items: center; }
+    .meta-item .label { font-size: 12px; font-weight: 900; margin-top: 7px; }
+    .detail-chips { margin-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .detail-chips .chip { text-align: center; padding: 5px 8px; font-size: 11px; }
+    .ingredients { margin-top: 30px; }
+    .ingredients h3 { font-family: Georgia, Cambria, "Times New Roman", serif; font-size: 21px; font-weight: 400; margin-bottom: 32px; }
+    .ingredients ul, .ingredients ol { margin-top: 0; line-height: 1.45; }
+    .save-recipe-btn { margin-left: auto; display: flex; width: fit-content; }
+
+    /* Track */
+    #track { padding-top: 12px; }
+    #track h1 { margin-top: 10px; }
+    #track .tagline { margin-top: 14px; color: var(--text); }
+    .track-summary { margin-top: 28px; }
+    .meals-today-row { display: flex; justify-content: space-between; margin: 40px 10px 4px; font-weight: 900; }
+    .track-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 33px; }
+    .track-actions .btn { min-height: 54px; }
+    .meal-list-head { display: flex; justify-content: space-between; align-items: center; margin: 40px 17px 12px; }
+    .meal-row { border: 1.5px solid #fff; border-radius: 15px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0; font-weight: 800; }
+    .meal-row span:nth-child(2) { margin-left: auto; margin-right: 15px; }
+
+    /* Scan */
+    #scan { padding-top: 12px; }
+    #scan h1 { margin-top: 9px; }
+    .scan-photo { margin-top: 23px; width: 100%; height: 314px; border-radius: 11px; overflow: hidden; background: #f4dcc9; position: relative; display: grid; place-items: center; }
+    .bowl { width: 278px; height: 278px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #fbfbf6 0 47%, #c7c3b9 48% 52%, #f5efdf 53% 100%); position: relative; box-shadow: inset 0 0 16px rgba(0,0,0,.12); }
+    .rice { position:absolute; inset: 48px; border-radius: 50%; background: radial-gradient(circle, #fff 0 2px, transparent 3px), #efe9d4; background-size: 13px 13px; }
+    .salmon { position:absolute; left: 88px; top: 72px; width: 104px; height: 104px; border-radius: 45% 55% 45% 50%; background: linear-gradient(135deg, #ff9d3d, #f26a2e 60%, #c94f22); transform: rotate(-10deg); box-shadow: 0 0 0 10px rgba(255,157,61,.18); }
+    .avo1, .avo2 { position:absolute; width: 70px; height: 88px; background: linear-gradient(90deg, #cbe971, #6cbf4a); border-radius: 50% 50% 45% 45%; }
+    .avo1 { left: 42px; top: 118px; transform: rotate(20deg); }
+    .avo2 { right: 48px; top: 74px; transform: rotate(-18deg); }
+    .seeds { position:absolute; inset: 35px; background-image: radial-gradient(#151515 0 2px, transparent 2.6px); background-size: 34px 27px; opacity: .8; }
+    .scan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 42px; }
+    .scan-estimate { margin-top: 40px; }
+    .summary-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; }
+    .link-btn { background: transparent; color: var(--green); padding: 0; }
+    .add-estimate { margin-top: 18px; width: 100%; display: none; }
+
+    /* Add food */
+    #addFood { padding-top: 12px; }
+    .form-grid { display: grid; gap: 18px; margin-top: 28px; }
+    .form-grid label { display: grid; gap: 7px; font-weight: 800; }
+    .form-grid input { background: #2f2f2f; border: 1.4px solid #fff; border-radius: 13px; padding: 13px 14px; color: #fff; }
+    .form-grid input:focus { outline: 2px solid var(--green); border-color: var(--green); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 62px; transform: translateX(-50%) translateY(12px);
+      background: #101010; border: 1px solid var(--green); color: #fff; border-radius: 999px; padding: 10px 16px;
+      font-weight: 800; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 50;
+      width: max-content; max-width: calc(min(100vw, 460px) - 32px); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 360px) {
+      .screen { padding-left: 20px; padding-right: 20px; }
+      .home-cta-row { margin-left: 0; margin-right: 0; }
+      .home-cta-row .btn { width: 190px; }
+      .quick-grid { flex-wrap: wrap; justify-content: center; }
+      .toggle-list { width: 100%; }
+      .weekday-row { margin-left: -20px; margin-right: -20px; }
+      .day, .dot { width: 42px; }
+      .dot { height: 42px; }
+      .track-actions, .scan-actions { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone-shell" aria-live="polite">
+    <section id="login" class="screen active no-nav">
+      <div class="logo" aria-hidden="true"><div class="logo-inner">🥗</div><div style="position:absolute; margin-top:58px; font-size:16px;">SB</div></div>
+      <h1 class="serif login-title">Smarter Bites</h1>
+      <div class="login-form">
+        <input id="usernameInput" class="field tiny" placeholder="Username:" autocomplete="username" />
+        <input class="field tiny" placeholder="Password:" type="password" autocomplete="current-password" />
+        <button class="btn wide" data-go="home" style="margin-top:50px;">Log in</button>
+        <button class="google-btn" data-go="home"><span class="google-g">G</span>Sign in with Google</button>
+        <button class="clear-link tiny" data-go="profile" style="margin-top:-16px; color:#999;">Create Account</button>
+      </div>
+    </section>
+
+    <section id="home" class="screen">
+      <div class="top-row">
+        <h1 id="greeting">Good afternoon<br>User!</h1>
+        <button class="pfp" data-go="profile" aria-label="Open profile">PFP</button>
+      </div>
+      <div class="home-hero">
+        <h3 id="mealPrompt">Ready for Lunch?</h3>
+        <p>Tell me about your day and I can suggest some meals</p>
+      </div>
+      <div class="home-cta-row">
+        <button class="btn" data-go="streak">Start check-in <span class="arrow">→</span></button>
+        <div class="streak-mini">
+          <h3>Current Streak</h3>
+          <div id="homeStreak" class="small">12</div>
+        </div>
+      </div>
+      <section class="summary-section">
+        <h2>Today’s Summary</h2>
+        <div id="homeSummary"></div>
+      </section>
+      <section class="quick-actions">
+        <h2>Quick actions</h2>
+        <div class="quick-grid">
+          <button class="btn" data-go="customize">Choose Stats</button>
+          <button class="btn" data-go="recipes">Find a recipe</button>
+          <button class="btn" data-go="scan">Scan a meal</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="customize" class="screen">
+      <button class="back" data-back aria-label="Back">←</button>
+      <h1>Customize Dashboard</h1>
+      <div class="divider"></div>
+      <p class="intro">Choose what appears on your home screen.</p>
+      <h2 class="serif">Stats to Track</h2>
+      <div class="toggle-list" id="toggleList"></div>
+      <button class="btn save-customize" id="saveStatsBtn">Save Changes</button>
+    </section>
+
+    <section id="streak" class="screen no-nav">
+      <h2>Your check-in streak</h2>
+      <div class="streak-card">
+        <div>
+          <div class="flame">🔥</div>
+          <div id="streakNumber" class="number">12</div>
+          <h3 class="green">days in a row</h3>
+        </div>
+      </div>
+      <div class="weekday-row" id="weekdayRow"></div>
+      <button class="btn streak-btn" id="checkInBtn">Check in today <span class="arrow">→</span></button>
+      <div class="stats-strip">
+        <div><div id="currentStat" class="stat-num">12</div><div class="stat-label">Current</div></div>
+        <div><div class="stat-num">67</div><div class="stat-label">Best Streak</div></div>
+        <div><div id="mealsTrackedStat" class="stat-num">41</div><div class="stat-label">Meals Tracked</div></div>
+      </div>
+      <div class="reminder"><span style="color:var(--green);font-size:22px;">💚</span><span id="reminderText">Remember! Licking doorknobs is illegal on other planets!</span></div>
+    </section>
+
+    <section id="profile" class="screen">
+      <div class="profile-title-row">
+        <div>
+          <button class="back" data-back aria-label="Back">←</button>
+          <h1>Profile</h1>
+        </div>
+        <div class="pfp">PFP</div>
+      </div>
+      <h2>Tell us about yourself</h2>
+      <p class="help">Help Smarter Bites personalize your recipe recommendations.</p>
+      <section class="pref-section">
+        <h2>Personal Recipe Preferences</h2>
+        <p>Share anything you want the AI to know - allergies, goals, favorite foods, dislikes, budgets, cooking time, ingredients you have, etc.</p>
+        <div class="pref-box">
+          <textarea id="preferencesInput" class="field" placeholder="Example: I have 15 minutes, want high protein meals, only have a microwave, and want to spend less than $5."></textarea>
+        </div>
+        <button class="btn save-prefs" id="savePrefsBtn">Save Preferences</button>
+        <button class="clear-link" id="clearPrefsBtn">Clear</button>
+      </section>
+    </section>
+
+    <section id="recipes" class="screen">
+      <button class="back" data-back aria-label="Back">←</button>
+      <h1>Recipes</h1>
+      <div class="headline">Find recipes based on your goals.</div>
+      <input id="recipeSearch" class="field search" placeholder="Search recipes..." />
+      <div class="tabs">
+        <button id="recommendedTab" class="btn">Recommended</button>
+        <button id="savedTab" class="btn">Saved</button>
+      </div>
+      <p id="aiNote" class="ai-note">Recommendations adapt to your profile context, budget, time, and nutrition goals.</p>
+      <div id="recipeList"></div>
+      <div id="emptyRecipes" class="empty-state">No recipes found yet. Try changing the search, saving a recipe, or updating your profile preferences.</div>
+    </section>
+
+    <section id="recipeDetail" class="screen no-nav">
+      <button class="back" data-back aria-label="Back" style="position:absolute; z-index:2; margin-left:12px; margin-top:5px; color:#111;">←</button>
+      <div class="detail-hero">
+        <div class="book-icon">📖</div>
+        <p>Meal Recommendation</p>
+      </div>
+      <div class="detail-body">
+        <span class="chip">Meal recommendation for you!</span>
+        <h2 id="detailTitle">Salmon and Avocado Bowl</h2>
+        <div class="meta-box">
+          <div class="meta-item"><div class="icon">◷</div><div id="detailTime">10 min</div><div class="label">Time</div></div>
+          <div class="meta-item"><div class="icon">💲</div><div id="detailCost">$3</div><div class="label">Cost</div></div>
+          <div class="meta-item"><div class="icon">🔥</div><div id="detailEffort">Easy</div><div class="label">Effort</div></div>
+        </div>
+        <div class="detail-chips">
+          <span id="detailTag1" class="chip">Easy to make!</span>
+          <span id="detailTag2" class="chip">30g of protein</span>
+          <span id="detailTag3" class="chip">400 cal per serving</span>
+        </div>
+        <section class="ingredients">
+          <h3>Ingredients</h3>
+          <ul id="detailIngredients"></ul>
+          <p style="margin:34px 0 7px;">Steps</p>
+          <ol id="detailSteps"></ol>
+        </section>
+        <button id="saveRecipeBtn" class="btn slim save-recipe-btn">Save Recipe</button>
+      </div>
+    </section>
+
+    <section id="track" class="screen">
+      <div class="top-row">
+        <div>
+          <button class="back" data-back aria-label="Back">←</button>
+          <h1>Track</h1>
+          <p class="tagline">Log meals and monitor today’s nutrition</p>
+        </div>
+        <button class="pfp" data-go="profile" aria-label="Open profile">PFP</button>
+      </div>
+      <div class="summary-card track-summary">
+        <div class="summary-head"><span>Today’s Summary</span></div>
+        <div id="trackSummary"></div>
+        <div class="meals-today-row"><span>Meals Today</span><span id="mealsTodayCount">3</span></div>
+      </div>
+      <div class="track-actions">
+        <button class="btn" data-go="addFood">Add Food</button>
+        <button class="btn outline" data-go="scan">Scan Meal</button>
+      </div>
+      <div class="meal-list-head"><h3>Meals Eaten Today</h3><button class="link-btn">View all</button></div>
+      <div id="mealRows"></div>
+    </section>
+
+    <section id="scan" class="screen">
+      <div class="top-row">
+        <div>
+          <button class="back" data-back aria-label="Back">←</button>
+          <h1>Scan Meal</h1>
+          <p class="tagline">Snap or upload a meal to get nutrition estimates</p>
+        </div>
+        <button class="pfp" data-go="profile" aria-label="Open profile">PFP</button>
+      </div>
+      <div class="scan-photo" aria-label="Illustration of a salmon avocado rice bowl">
+        <div class="bowl"><div class="rice"></div><div class="avo1"></div><div class="avo2"></div><div class="salmon"></div><div class="seeds"></div></div>
+      </div>
+      <div class="scan-actions">
+        <button id="takePhotoBtn" class="btn">Take Photo</button>
+        <button id="uploadImageBtn" class="btn outline">Upload Image</button>
+      </div>
+      <div class="summary-card scan-estimate">
+        <div class="summary-head"><span>Estimated Nutrition</span><button class="link-btn" id="viewScanDetails">View details &nbsp; &gt;</button></div>
+        <div id="scanSummary"></div>
+        <button id="addEstimateBtn" class="btn slim add-estimate">Add Estimate to Track</button>
+      </div>
+    </section>
+
+    <section id="addFood" class="screen">
+      <button class="back" data-back aria-label="Back">←</button>
+      <h1>Add Food</h1>
+      <p class="tagline">Enter quick nutrition information manually.</p>
+      <div class="form-grid">
+        <label>Meal name<input id="foodName" value="Cafeteria Burrito Bowl" /></label>
+        <label>Calories<input id="foodCalories" type="number" value="520" /></label>
+        <label>Protein (g)<input id="foodProtein" type="number" value="28" /></label>
+        <label>Fiber (g)<input id="foodFiber" type="number" value="9" /></label>
+        <button id="saveFoodBtn" class="btn wide" style="margin-top:18px;">Save Food</button>
+      </div>
+    </section>
+
+    <nav id="bottomNav" class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn" data-go="home">Home</button>
+      <button class="nav-btn" data-go="track">Track</button>
+      <button class="nav-btn" data-go="recipes">Recipes</button>
+      <button class="nav-btn" data-go="profile">Profile</button>
+    </nav>
+    <div id="toast" class="toast"></div>
+  </main>
+
+  <script>
+    const screens = Array.from(document.querySelectorAll('.screen'));
+    const bottomNav = document.getElementById('bottomNav');
+    const toastEl = document.getElementById('toast');
+
+    const statMeta = {
+      Protein: { value: 87, goal: 120, unit: 'g' },
+      Fiber: { value: 20, goal: 30, unit: 'g' },
+      Calories: { value: 1000, goal: 2200, unit: '' },
+      Carbs: { value: 145, goal: 275, unit: 'g' },
+      Fat: { value: 48, goal: 70, unit: 'g' },
+      Water: { value: 5, goal: 8, unit: ' cups' },
+      Steps: { value: 4200, goal: 8000, unit: '' },
+      Sleep: { value: 6.5, goal: 8, unit: ' hr' }
+    };
+
+    const appState = {
+      current: 'login',
+      history: [],
+      userName: 'User',
+      streak: 12,
+      checkedIn: false,
+      mealsTracked: 41,
+      selectedStats: { Protein: true, Fiber: true, Calories: true, Carbs: false, Fat: false, Water: true, Steps: false, Sleep: false },
+      preferences: '',
+      activeRecipeTab: 'recommended',
+      scanReady: false,
+      selectedRecipeId: 'salmon',
+      meals: [
+        { name: 'Salmon Pasta Bowl', calories: 220, protein: 18, fiber: 4 },
+        { name: 'Salmon Avocado Bowl', calories: 400, protein: 30, fiber: 9 }
+      ],
+      recipes: [
+        {
+          id: 'salmon', title: 'Salmon and Avocado Bowl', time: '10 min', cost: '$3', effort: 'Easy',
+          line1: '10 min · $3 · Easy', line2: 'High protein · High fiber', saved: false,
+          tags: ['Easy to make!', '30g of protein', '400 cal per serving'],
+          ingredients: ['Salmon (4-6 oz)', 'Avocado (½ medium)', '1 egg', '1 cup of rice'],
+          steps: ['Cook 1 salmon fillet', 'Make a base of cooked rice in a bowl', 'Cook 1 egg', 'Top with sliced avocado and egg', 'Flake the salmon over the top']
+        },
+        {
+          id: 'chicken', title: 'Chicken Rice Bowl', time: '15 min', cost: '$4', effort: 'Medium',
+          line1: '15 min · $4 · Medium', line2: 'Balanced · High protein', saved: false,
+          tags: ['Balanced meal', '35g of protein', '520 cal per serving'],
+          ingredients: ['1 cup cooked rice', 'Chicken breast or rotisserie chicken', 'Frozen vegetables', 'Soy sauce or teriyaki sauce'],
+          steps: ['Warm rice in a bowl', 'Add chicken and vegetables', 'Microwave or pan heat until warm', 'Top with sauce and mix']
+        },
+        {
+          id: 'parfait', title: 'Greek Yogurt Parfait', time: '5 min', cost: '$2', effort: 'Easy',
+          line1: '5 min · $2 · Easy', line2: 'Quick · Low calorie', saved: false,
+          tags: ['No cooking', '22g of protein', '280 cal per serving'],
+          ingredients: ['Greek yogurt', 'Granola', 'Berries or banana', 'Honey'],
+          steps: ['Add yogurt to a cup or bowl', 'Layer fruit on top', 'Add granola', 'Drizzle honey if desired']
+        }
+      ]
+    };
+
+    const navVisibleScreens = new Set(['home', 'customize', 'profile', 'recipes', 'track', 'scan', 'addFood']);
+
+    function show(screenId, push = true) {
+      if (push && appState.current !== screenId) appState.history.push(appState.current);
+      appState.current = screenId;
+      screens.forEach(s => s.classList.toggle('active', s.id === screenId));
+      bottomNav.classList.toggle('visible', navVisibleScreens.has(screenId));
+      updateActiveNav(screenId);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+    }
+
+    function goBack() {
+      const previous = appState.history.pop();
+      show(previous && previous !== 'login' ? previous : 'home', false);
+    }
+
+    function updateActiveNav(screenId) {
+      const base = screenId === 'scan' || screenId === 'addFood' ? 'track' : screenId;
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.go === base));
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function statBar(name) {
+      const s = statMeta[name];
+      const pct = Math.max(0, Math.min(100, Math.round((s.value / s.goal) * 100)));
+      const display = `${s.value}${s.unit}`;
+      return `<div class="progress-row" data-stat-row="${name}">
+        <div class="progress-head"><span>${name}${name === 'Fiber' ? ':' : ''}</span><span>${display}</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }
+
+    function renderSummary(containerId, onlySelected = true) {
+      const names = Object.keys(statMeta).filter(name => !onlySelected || appState.selectedStats[name]);
+      document.getElementById(containerId).innerHTML = names.slice(0, onlySelected ? 5 : 3).map(statBar).join('');
+    }
+
+    function renderToggles() {
+      const list = document.getElementById('toggleList');
+      list.innerHTML = Object.keys(appState.selectedStats).map(name => `
+        <div class="toggle-row">
+          <span>${name}</span>
+          <button class="switch ${appState.selectedStats[name] ? 'on' : ''}" aria-label="Toggle ${name}" data-toggle-stat="${name}"></button>
+        </div>`).join('');
+    }
+
+    function renderWeekdays() {
+      const days = ['M', 'T', 'W', 'Th', 'F', 'S', 'Su'];
+      document.getElementById('weekdayRow').innerHTML = days.map((d, i) => {
+        const cls = i < 3 ? 'done' : i === 3 ? 'today' : '';
+        return `<div class="day"><span>${d}</span><div class="dot ${cls}"></div></div>`;
+      }).join('');
+    }
+
+    function renderRecipes() {
+      const search = document.getElementById('recipeSearch').value.trim().toLowerCase();
+      const savedOnly = appState.activeRecipeTab === 'saved';
+      let recipes = appState.recipes.filter(r => (!savedOnly || r.saved) && (!search || `${r.title} ${r.line1} ${r.line2}`.toLowerCase().includes(search)));
+      const list = document.getElementById('recipeList');
+      list.innerHTML = recipes.map(r => `
+        <article class="recipe-card">
+          <h3>${r.title}</h3>
+          <p>${r.line1}<br>${r.line2}</p>
+          <button class="btn slim" data-view-recipe="${r.id}">View Recipe</button>
+        </article>`).join('');
+      document.getElementById('emptyRecipes').style.display = recipes.length ? 'none' : 'block';
+      document.getElementById('recommendedTab').classList.toggle('outline', savedOnly);
+      document.getElementById('savedTab').classList.toggle('outline', !savedOnly);
+    }
+
+    function renderRecipeDetail() {
+      const recipe = appState.recipes.find(r => r.id === appState.selectedRecipeId) || appState.recipes[0];
+      document.getElementById('detailTitle').textContent = recipe.title;
+      document.getElementById('detailTime').textContent = recipe.time;
+      document.getElementById('detailCost').textContent = recipe.cost;
+      document.getElementById('detailEffort').textContent = recipe.effort;
+      document.getElementById('detailTag1').textContent = recipe.tags[0];
+      document.getElementById('detailTag2').textContent = recipe.tags[1];
+      document.getElementById('detailTag3').textContent = recipe.tags[2];
+      document.getElementById('detailIngredients').innerHTML = recipe.ingredients.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('detailSteps').innerHTML = recipe.steps.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('saveRecipeBtn').textContent = recipe.saved ? 'Saved ✓' : 'Save Recipe';
+    }
+
+    function renderMeals() {
+      document.getElementById('mealsTodayCount').textContent = appState.meals.length + 1;
+      document.getElementById('mealsTrackedStat').textContent = appState.mealsTracked;
+      document.getElementById('mealRows').innerHTML = appState.meals.map(meal => `
+        <div class="meal-row"><strong>${meal.name}</strong><span>${meal.calories} cal</span><strong>&gt;</strong></div>`).join('');
+    }
+
+    function renderGreeting() {
+      const hour = new Date().getHours();
+      const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+      const meal = hour < 11 ? 'Breakfast' : hour < 15 ? 'Lunch' : hour < 20 ? 'Dinner' : 'a Snack';
+      document.getElementById('greeting').innerHTML = `${greeting}<br>${appState.userName}!`;
+      document.getElementById('mealPrompt').textContent = `Ready for ${meal}?`;
+      document.getElementById('homeStreak').textContent = appState.streak;
+      document.getElementById('streakNumber').textContent = appState.streak;
+      document.getElementById('currentStat').textContent = appState.streak;
+    }
+
+    function renderAll() {
+      renderGreeting();
+      renderSummary('homeSummary', true);
+      renderSummary('trackSummary', false);
+      renderSummary('scanSummary', false);
+      renderToggles();
+      renderWeekdays();
+      renderRecipes();
+      renderRecipeDetail();
+      renderMeals();
+      document.getElementById('preferencesInput').value = appState.preferences;
+      document.getElementById('addEstimateBtn').style.display = appState.scanReady ? 'inline-flex' : 'none';
+    }
+
+    document.addEventListener('click', (event) => {
+      const go = event.target.closest('[data-go]');
+      if (go) {
+        if (go.dataset.go === 'home') {
+          const typedName = document.getElementById('usernameInput').value.trim();
+          if (typedName) appState.userName = typedName.split(/\s+/)[0];
+        }
+        show(go.dataset.go);
+        return;
+      }
+      if (event.target.closest('[data-back]')) { goBack(); return; }
+      const toggle = event.target.closest('[data-toggle-stat]');
+      if (toggle) {
+        const stat = toggle.dataset.toggleStat;
+        appState.selectedStats[stat] = !appState.selectedStats[stat];
+        renderToggles();
+        return;
+      }
+      const viewRecipe = event.target.closest('[data-view-recipe]');
+      if (viewRecipe) {
+        appState.selectedRecipeId = viewRecipe.dataset.viewRecipe;
+        show('recipeDetail');
+      }
+    });
+
+    document.getElementById('saveStatsBtn').addEventListener('click', () => {
+      showToast('Dashboard stats updated');
+      show('home');
+    });
+
+    document.getElementById('checkInBtn').addEventListener('click', () => {
+      if (!appState.checkedIn) {
+        appState.streak += 1;
+        appState.checkedIn = true;
+        document.getElementById('checkInBtn').innerHTML = 'Checked in ✓';
+        showToast('Check-in complete! Streak updated.');
+      } else {
+        showToast('You already checked in today.');
+      }
+      renderAll();
+      show('home');
+    });
+
+    document.getElementById('savePrefsBtn').addEventListener('click', () => {
+      appState.preferences = document.getElementById('preferencesInput').value.trim();
+      showToast(appState.preferences ? 'Preferences saved. Recipes will adapt.' : 'Preferences saved.');
+      if (appState.preferences && !appState.recipes.some(r => r.id === 'context')) {
+        appState.recipes.unshift({
+          id: 'context', title: 'Student Context Bowl', time: '12 min', cost: '$4', effort: 'Easy',
+          line1: '12 min · $4 · Easy', line2: 'Built from your profile', saved: false,
+          tags: ['Profile based', '28g of protein', '450 cal per serving'],
+          ingredients: ['Base you have on hand', 'Affordable protein', 'Vegetables or greens', 'Simple sauce'],
+          steps: ['Use your saved preferences as constraints', 'Pick the quickest available base', 'Add protein and vegetables', 'Season with a simple sauce', 'Track the meal from the recipe page']
+        });
+      }
+      renderAll();
+    });
+
+    document.getElementById('clearPrefsBtn').addEventListener('click', () => {
+      appState.preferences = '';
+      document.getElementById('preferencesInput').value = '';
+      showToast('Preferences cleared');
+    });
+
+    document.getElementById('recommendedTab').addEventListener('click', () => { appState.activeRecipeTab = 'recommended'; renderRecipes(); });
+    document.getElementById('savedTab').addEventListener('click', () => { appState.activeRecipeTab = 'saved'; renderRecipes(); });
+    document.getElementById('recipeSearch').addEventListener('input', renderRecipes);
+
+    document.getElementById('saveRecipeBtn').addEventListener('click', () => {
+      const recipe = appState.recipes.find(r => r.id === appState.selectedRecipeId);
+      if (recipe) {
+        recipe.saved = !recipe.saved;
+        showToast(recipe.saved ? 'Recipe saved' : 'Recipe removed from saved');
+        renderRecipeDetail();
+      }
+    });
+
+    function completeScan(source) {
+      appState.scanReady = true;
+      showToast(`${source} analyzed. Nutrition estimate ready.`);
+      statMeta.Protein.value = 87;
+      statMeta.Fiber.value = 20;
+      statMeta.Calories.value = 1000;
+      renderAll();
+    }
+    document.getElementById('takePhotoBtn').addEventListener('click', () => completeScan('Photo'));
+    document.getElementById('uploadImageBtn').addEventListener('click', () => completeScan('Image'));
+    document.getElementById('viewScanDetails').addEventListener('click', () => {
+      showToast('Estimate: salmon, rice, avocado, sesame. Confidence: medium-high.');
+    });
+    document.getElementById('addEstimateBtn').addEventListener('click', () => {
+      appState.meals.unshift({ name: 'Scanned Salmon Bowl', calories: 400, protein: 30, fiber: 9 });
+      appState.mealsTracked += 1;
+      showToast('Scanned meal added to Track');
+      show('track');
+    });
+
+    document.getElementById('saveFoodBtn').addEventListener('click', () => {
+      const name = document.getElementById('foodName').value.trim() || 'Custom Meal';
+      const calories = Number(document.getElementById('foodCalories').value || 0);
+      const protein = Number(document.getElementById('foodProtein').value || 0);
+      const fiber = Number(document.getElementById('foodFiber').value || 0);
+      appState.meals.unshift({ name, calories, protein, fiber });
+      statMeta.Calories.value += calories;
+      statMeta.Protein.value += protein;
+      statMeta.Fiber.value += fiber;
+      appState.mealsTracked += 1;
+      showToast('Food added to today’s tracking');
+      show('track');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
